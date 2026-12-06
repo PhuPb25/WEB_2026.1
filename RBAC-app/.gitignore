@@ -1,0 +1,6 @@
+node_modules/
+.rbac-local/
+evidence-local/
+.env
+.env.*
+!.env.example
