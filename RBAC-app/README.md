@@ -58,7 +58,7 @@ Trên replica set hoặc Atlas, các thao tác thay đổi người dùng và va
 ## Triển khai
 
 - Tạo MongoDB Atlas dành riêng cho bài và cấu hình network access phù hợp với địa chỉ đi ra của backend. Dùng tài khoản cơ sở dữ liệu có quyền trên đúng database.
-- Nếu dùng Render Web Service với repository môn học, đặt Root Directory là `RBAC-app`. Build Command là `npm --prefix backend ci` và Start Command là `npm --prefix backend start`.
+- Nếu dùng Render Web Service với repository môn học, đặt Root Directory là `RBAC-app`. Build Command là `npm --prefix backend ci`. Để tự khởi tạo dữ liệu trên gói Free, dùng Start Command `npm --prefix backend run seed -- --once && npm --prefix backend start`.
 - Đặt `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET` và, nếu frontend tách riêng, `CORS_ORIGINS` là danh sách origin frontend. Health check của dịch vụ là `/healthz`.
-- Trước khi mở dịch vụ, chạy seed từ môi trường được phép kết nối Atlas với bốn biến mật khẩu riêng. Đặt tên và email sinh viên bằng biến `SEED_ADMIN_NAME` và `SEED_ADMIN_EMAIL` nếu dùng dữ liệu cá nhân đã được phép cho bài.
+- Đặt bốn biến mật khẩu seed riêng trong cấu hình môi trường trước khi triển khai lần đầu. Tùy chọn `--once` cần replica set và chỉ khởi tạo cơ sở dữ liệu dành riêng cho bài khi chưa có người dùng, để khi dịch vụ khởi động lại không tạo lại tài khoản đã đổi email. Có thể đặt `SEED_ADMIN_NAME` và `SEED_ADMIN_EMAIL` nếu dùng dữ liệu cá nhân đã được phép cho bài.
 - Với frontend phục vụ chung, URL API là URL dịch vụ cộng thêm `/api/v1`. Với frontend tách riêng, cập nhật `API_BASE`. Sau deploy, chạy lại collection và chụp ảnh minh chứng trên chính URL đó.

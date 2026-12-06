@@ -53,14 +53,18 @@ function demoUsers(env) {
   ];
 }
 
-async function seed(env = process.env) {
+async function seed(env = process.env, { onlyEmpty = false } = {}) {
+  if (onlyEmpty && await User.exists({})) return false;
+
   const users = demoUsers(env);
   const hashes = new Map();
   for (const [, , , plain] of users) {
     if (!hashes.has(plain)) hashes.set(plain, await bcrypt.hash(plain, 10));
   }
 
-  await serializeMutation(async () => {
+  return serializeMutation(async () => {
+    if (onlyEmpty && await User.exists({})) return false;
+
     for (const [code, description] of Object.entries(catalog)) {
       const [resource, action] = code.split(":");
       await Permission.updateOne({ code }, { $setOnInsert: { resource, action, description } }, { upsert: true });
@@ -82,14 +86,18 @@ async function seed(env = process.env) {
         email, fullName, roles: codes.map((code) => roles.get(code)), passwordHash: hashes.get(plain),
       });
     }
+    return true;
   });
 }
 
 async function main() {
+  const onlyEmpty = process.argv.includes("--once");
   try {
-    await connectDatabase(process.env.MONGODB_URI, process.env.NODE_ENV === "production");
-    await seed();
-    console.log("Seed hoàn tất. Các tài khoản đã tồn tại được giữ nguyên.");
+    await connectDatabase(process.env.MONGODB_URI, onlyEmpty || process.env.NODE_ENV === "production");
+    const seeded = await seed(process.env, { onlyEmpty });
+    console.log(seeded
+      ? "Seed hoàn tất. Các tài khoản đã tồn tại được giữ nguyên."
+      : "Cơ sở dữ liệu đã có người dùng. Bỏ qua khởi tạo.");
   } catch (error) {
     console.error("Seed thất bại.", error.name, error.code ?? "");
     if (error.message.startsWith("SEED_")) console.error(error.message);
